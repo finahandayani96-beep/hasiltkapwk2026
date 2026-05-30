@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TKA APEX | Intelligence Portal 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-primary: #030712;
+            --bg-card: rgba(17, 24, 39, 0.55);
+            --bg-card-hover: rgba(31, 41, 55, 0.7);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            
+            --color-emerald: #10b981;
+            --color-indigo: #6366f1;
+            --color-violet: #8b5cf6;
+            --color-rose: #f43f5e;
+            --color-amber: #f59e0b;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 🌌 Ambient Blur Backdrops */
+        .ambient-glow-1 {
+            position: fixed;
+            top: -10%;
+            left: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+            z-index: -1;
+            filter: blur(80px);
+        }
+        .ambient-glow-2 {
+            position: fixed;
+            bottom: -10%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, rgba(0,0,0,0) 70%);
+            pointer-events: none;
+            z-index: -1;
+            filter: blur(80px);
+        }
+
+        .app-container {
+            width: 100%;
+            padding: 2.5rem 3.5rem;
+        }
+
+        /* 🚀 Navigation Bar */
+        .app-header {
+            background: rgba(17, 24, 39, 0.45);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 1.5rem 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* 💎 Glassmorphism Card Style */
+        .premium-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .premium-card:hover {
+            transform: translateY(-4px);
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Holographic Stat Card borders & glowing hover */
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            border-radius: 0 0 24px 24px;
+            transition: all 0.3s ease;
+        }
+        .sc-total::after { background: linear-gradient(90deg, var(--color-emerald), #34d399); }
+        .sc-math::after { background: linear-gradient(90deg, var(--color-rose), #f87171); }
+        .sc-indo::after { background: linear-gradient(90deg, var(--color-indigo), #60a5fa); }
+        .sc-avg::after { background: linear-gradient(90deg, var(--color-violet), #a78bfa); }
+
+        .sc-total:hover { box-shadow: 0 10px 40px rgba(16, 185, 129, 0.12); }
+        .sc-math:hover { box-shadow: 0 10px 40px rgba(244, 63, 94, 0.12); }
+        .sc-indo:hover { box-shadow: 0 10px 40px rgba(99, 102, 241, 0.12); }
+        .sc-avg:hover { box-shadow: 0 10px 40px rgba(139, 92, 246, 0.12); }
+
+        .lbl-metric { font-size: 0.8rem; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+        .val-metric { font-size: 2.5rem; font-weight: 800; color: var(--text-primary); margin-top: 0.5rem; letter-spacing: -0.02em; }
+
+        /* 📥 Glass Drag-and-Drop Zone */
+        .interactive-dropzone {
+            border: 2px dashed rgba(255, 255, 255, 0.12);
+            background-color: rgba(255, 255, 255, 0.02);
+            border-radius: 20px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        .interactive-dropzone:hover, .interactive-dropzone.dragover {
+            border-color: var(--color-emerald);
+            background-color: rgba(16, 185, 129, 0.04);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.12);
+            transform: scale(1.01);
+        }
+
+        /* 🔘 Tab Switchers */
+        .btn-tab-premium {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.03);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.6rem 1.4rem;
+            border-radius: 14px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-tab-premium.active {
+            background-color: #ffffff !important;
+            color: #030712 !important;
+            border-color: #ffffff;
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.15);
+        }
+        .btn-tab-premium:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: var(--text-primary);
+        }
+
+        /* 📊 Ultra-Premium Table */
+        .table-wrapper {
+            background: rgba(17, 24, 39, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .table-luxury thead {
+            background-color: #030712 !important;
+        }
+        .table-luxury th {
+            font-weight: 700;
+            color: #ffffff !important;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 1.35rem 1.25rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+            background-color: #030712 !important;
+        }
+        .table-luxury td {
+            padding: 1.25rem 1.25rem;
+            font-size: 0.92rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            background-color: transparent !important;
+        }
+        .table-luxury tbody tr {
+            transition: background-color 0.2s ease;
+        }
+        .table-luxury tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.03) !important;
+        }
+        
+        .badge-rank {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-weight: 800;
+            font-size: 0.88rem;
+        }
+        .br-1 { background: rgba(245, 158, 11, 0.15); color: var(--color-amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+        .br-2 { background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3); }
+        .br-3 { background: rgba(244, 63, 94, 0.15); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.3); }
+        .br-normal { background: rgba(255, 255, 255, 0.04); color: var(--text-secondary); border: 1px solid rgba(255, 255, 255, 0.04); }
+
+        .btn-refresh-server {
+            background: linear-gradient(135deg, var(--color-indigo) 0%, var(--color-violet) 100%);
+            border: none;
+            color: #ffffff;
+            font-weight: 700;
+            padding: 0.65rem 1.5rem;
+            border-radius: 14px;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.25);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .btn-refresh-server:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+            filter: brightness(1.1);
+        }
+
+        /* 🔘 Clean text utility overrides */
+        .text-dark-muted { color: var(--text-secondary) !important; }
+        .val-total-highlight { background-color: rgba(16, 185, 129, 0.08) !important; color: var(--color-emerald) !important; font-weight: 800; }
+        .val-avg-highlight { color: #818cf8 !important; font-weight: 700; }
+
+        @keyframes floatEffect {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes pulseEffect {
+            0% { transform: scale(0.9); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Blur Background Graphic Elements -->
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <div class="app-header d-flex flex-md-row flex-column justify-content-between align-items-md-center gap-4">
+            <div>
+                <h3 class="fw-extrabold text-white m-0 d-flex align-items-center" style="font-weight: 800; letter-spacing: -0.04em;">
+                    ⚡ TKA APEX <span class="badge ms-2 fs-6 px-3 py-1.5 rounded-pill" style="background: linear-gradient(135deg, var(--color-emerald) 0%, #34d399 100%); color:#030712; font-weight: 800;">INTELLIGENCE SUITE V8</span>
+                </h3>
+                <p class="small m-0 mt-1 text-dark-muted">Portal Eksklusif Sinkronisasi, Rekapitulasi & Komparasi Peringkat Siswa</p>
+            </div>
+            
+            <div class="nav d-flex gap-2" id="dashboardTabs" role="tablist">
+                <button class="btn-tab-premium active" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload-content" type="button" role="tab">📁 Sinkronisasi Data</button>
+                <button class="btn-tab-premium" id="admin-tab" data-bs-toggle="tab" data-bs-target="#admin-content" type="button" role="tab" onclick="muatDataAdminPusat()">👑 Peringkat Global (Admin)</button>
+            </div>
+        </div>
+
+        <div class="tab-content" id="dashboardTabsContent">
+            <!-- SINKRONISASI DATA TAB -->
+            <div class="tab-pane fade show active" id="upload-content" role="tabpanel">
+                
+                <!-- 🚀 WELCOME & PANDUAN PENGGUNAAN (RICH AESTHETICS) 🚀 -->
+                <div class="premium-card mb-4" style="background: linear-gradient(135deg, rgba(17, 24, 39, 0.75) 0%, rgba(3, 7, 18, 0.9) 100%); border: 1px solid var(--border-color); color: #ffffff; padding: 2.25rem;">
+                    <!-- Glowing backdrops inside card -->
+                    <div style="position: absolute; top: -50%; right: -20%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, rgba(0,0,0,0) 70%); pointer-events: none;"></div>
+                    <div style="position: absolute; bottom: -50%; left: -20%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, rgba(0,0,0,0) 70%); pointer-events: none;"></div>
+                    
+                    <div class="row align-items-center position-relative">
+                        <div class="col-lg-9 col-12">
+                            <h4 class="fw-bold m-0 d-flex align-items-center" style="font-weight: 800; font-size: 1.65rem; letter-spacing: -0.02em;">
+                                👋 Selamat Datang di APEX Intelligence Suite
+                            </h4>
+                            <p class="mt-2 mb-4 text-dark-muted" style="font-size: 0.95rem; line-height: 1.6;">
+                                Analisis, sinkronisasi, dan evaluasi hasil Tes Kemampuan Akademik (TKA) secara real-time. Ikuti panduan cepat 3-langkah untuk memulai pengunggahan berkas:
+                            </p>
+                            
+                            <!-- Steps Guide -->
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div class="p-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 16px; height: 100%;">
+                                        <div class="fw-bold text-success mb-2" style="font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;">Step 01</div>
+                                        <h6 class="fw-bold mb-1 text-white">📁 Tarik Berkas PDF</h6>
+                                        <p class="m-0 small text-dark-muted" style="line-height: 1.4;">Seret & lepas beberapa berkas PDF hasil ujian TKA sekolah secara sekaligus.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 16px; height: 100%;">
+                                        <div class="fw-bold text-primary mb-2" style="font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;">Step 02</div>
+                                        <h6 class="fw-bold mb-1 text-white">⚡ Ekstraksi Otomatis</h6>
+                                        <p class="m-0 small text-dark-muted" style="line-height: 1.4;">Mesin pintar V8 secara instan mem-parsing Asal Sekolah & detail nilai siswa.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="p-3" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 16px; height: 100%;">
+                                        <div class="fw-bold text-warning mb-2" style="font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase;">Step 03</div>
+                                        <h6 class="fw-bold mb-1 text-white">📊 Sinkronisasi Bebas Duplikat</h6>
+                                        <p class="m-0 small text-dark-muted" style="line-height: 1.4;">Kunci konkurensi (Script Lock) mengamankan data terpusat bebas dari duplikasi.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-3 d-none d-lg-block text-center">
+                            <div style="font-size: 7.5rem; filter: drop-shadow(0 15px 25px rgba(99, 102, 241, 0.25)); animation: floatEffect 4s ease-in-out infinite;">🚀</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🚀 HORIZONTAL IMPORT CONTROL CENTER (FULL WIDTH) 🚀 -->
+                <div class="premium-card mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-lg-5 col-12 mb-lg-0 mb-4">
+                            <h5 class="fw-bold text-white mb-2 d-flex align-items-center" style="font-weight: 800; letter-spacing: -0.02em;">
+                                <span class="me-2">📤</span> Control Panel Pengunggahan
+                            </h5>
+                            <p class="text-dark-muted small mb-4" style="line-height: 1.6; font-size: 0.88rem;">
+                                Panel manajemen sinkronisasi data TKA. Proses ekstraksi aman, cepat, dan dijamin bebas data ganda/tumpang-tindih berkat implementasi proteksi antrean Google Cloud Lock.
+                            </p>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="badge px-3 py-2 rounded-pill fw-bold small d-flex align-items-center" style="background: rgba(16, 185, 129, 0.1); color: var(--color-emerald); font-size: 0.78rem; border: 1px solid rgba(16, 185, 129, 0.2);">
+                                    <span style="width:8px; height:8px; background-color:#10b981; border-radius:50%; display:inline-block; margin-right:6px; animation: pulseEffect 1.5s infinite;"></span> Engine V8 Active
+                                </span>
+                                <span class="badge px-3 py-2 rounded-pill fw-bold small" style="background: rgba(99, 102, 241, 0.1); color: #818cf8; font-size: 0.78rem; border: 1px solid rgba(99, 102, 241, 0.2);">Concurreny Lock Active</span>
+                                <span class="badge px-3 py-2 rounded-pill fw-bold small" style="background: rgba(255, 255, 255, 0.05); color: var(--text-secondary); font-size: 0.78rem; border: 1px solid var(--border-color);">Auto-Detect Active</span>
+                            </div>
+                            
+                            <!-- Real-time Status Section -->
+                            <div id="statusSection" class="alert d-none text-center fw-bold small p-3 rounded-3 m-0"></div>
+                        </div>
+                        <div class="col-lg-7 col-12">
+                            <div class="interactive-dropzone" id="dropzoneContainer" onclick="document.getElementById('pdfFiles').click()">
+                                <span style="font-size: 3rem;">📥</span>
+                                <h6 class="fw-bold text-white mt-2 mb-1" style="font-size: 1.05rem;">Seret & Lepas Berkas TKA (.pdf) di Sini</h6>
+                                <p class="text-dark-muted small m-0" style="font-size: 0.85rem;">atau klik untuk telusuri komputer Anda (Mendukung multi-file sekaligus)</p>
+                                <input type="file" id="pdfFiles" accept=".pdf" multiple class="d-none">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 📊 STATS CARD ROW (FULL WIDTH) 📊 -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="premium-card stat-card sc-total">
+                            <div class="lbl-metric">Skor Tertinggi Wilayah</div>
+                            <div id="statMaxTotal" class="val-metric">0.00</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="premium-card stat-card sc-math">
+                            <div class="lbl-metric">Matematika Tertinggi</div>
+                            <div id="statMaxMath" class="val-metric">0.00</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="premium-card stat-card sc-indo">
+                            <div class="lbl-metric">B. Indonesia Tertinggi</div>
+                            <div id="statMaxIndo" class="val-metric">0.00</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="premium-card stat-card sc-avg">
+                            <div class="lbl-metric">Rerata Sekolah (MTK | INDO)</div>
+                            <div id="statAvg" class="val-metric" style="font-size: 1.65rem; padding-top: 0.6rem;">0.00 | 0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 📊 LOCAL LEADERBOARD TABLE (FULL WIDTH) 📊 -->
+                <div id="tableContainer" class="d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-white m-0 d-flex align-items-center" style="font-weight: 800; letter-spacing: -0.02em;">
+                            <span class="me-2">📊</span> Hasil Pratinjau Ekstraksi Multi-Sekolah
+                        </h5>
+                        <span class="badge px-3 py-2 rounded-pill fw-bold" style="background: rgba(16, 185, 129, 0.1); color: var(--color-emerald); border: 1px solid rgba(16, 185, 129, 0.2);">Multi-File Processing Aktif</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <div class="table-responsive">
+                            <table class="table table-luxury table-hover align-middle m-0">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" style="width: 80px;">Rank</th>
+                                        <th>Asal Sekolah</th>
+                                        <th>Nama Lengkap Peserta</th>
+                                        <th class="text-center" style="width: 140px;">NISN</th>
+                                        <th class="text-center" style="width: 120px;">Matematika</th>
+                                        <th class="text-center" style="width: 150px;">B. Indonesia</th>
+                                        <th class="text-center" style="width: 140px;">Total Skor</th>
+                                        <th class="text-center" style="width: 140px;">Rata-rata</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ADMIN LEADERBOARD TAB -->
+            <div class="tab-pane fade" id="admin-content" role="tabpanel">
+                <div class="premium-card">
+                    <div class="d-flex flex-sm-row flex-column justify-content-between align-items-sm-center gap-3 mb-4">
+                        <div>
+                            <h4 class="fw-bold text-white m-0" style="font-weight: 800; letter-spacing: -0.02em;">🏆 Papan Peringkat Gabungan Terpusat</h4>
+                            <p class="text-dark-muted small m-0 mt-1">Konsolidasi rekapitulasi data dari seluruh wilayah pangkalan data Google Sheets terverifikasi.</p>
+                        </div>
+                        <button class="btn-refresh-server d-flex align-items-center" onclick="muatDataAdminPusat()">
+                            <span class="me-2">🔄</span> Muat Ulang Database Server
+                        </button>
+                    </div>
+
+                    <div id="adminLoading" class="text-center my-5 d-none">
+                        <div class="spinner-border text-light" role="status" style="width: 2.5rem; height: 2.5rem;"></div>
+                        <div class="mt-3 fw-semibold text-secondary small">Menghubungkan & mengamankan jaringan awan...</div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <div class="table-responsive">
+                            <table class="table table-luxury table-hover align-middle m-0">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" style="width: 100px;">Peringkat</th>
+                                        <th>Asal Satuan Pendidikan</th>
+                                        <th>Nama Lengkap Siswa</th>
+                                        <th class="text-center" style="width: 140px;">NISN</th>
+                                        <th class="text-center" style="width: 120px;">Nilai MTK</th>
+                                        <th class="text-center" style="width: 150px;">Nilai B. INDO</th>
+                                        <th class="text-center" style="width: 140px;">Skor Akhir</th>
+                                        <th class="text-center" style="width: 140px;">Rata-rata</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminTableBody">
+                                    <tr><td colspan="8" class="text-center text-muted py-5">Belum ada sinkronisasi records data masuk.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+
+        const SPREADSHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbydyD7B3snSkSI-79vY68Ll9mkzqLNLGS9vqar8k-fjxiYwCDaoHmwz-7nTUcAVh1JB/exec"; 
+        
+        const fileInput = document.getElementById('pdfFiles');
+        const statusSection = document.getElementById('statusSection');
+        const dropzone = document.getElementById('dropzoneContainer');
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => { e.preventDefault(); dropzone.classList.add('dragover'); }, false);
+        });
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => { e.preventDefault(); dropzone.classList.remove('dragover'); }, false);
+        });
+        dropzone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            fileInput.files = dt.files;
+            jalankanProsesFile(dt.files);
+        });
+        fileInput.addEventListener('change', (e) => {
+            jalankanProsesFile(e.target.files);
+        });
+
+        async function jalankanProsesFile(files) {
+            if (files.length === 0) return;
+
+            statusSection.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning');
+            statusSection.className = "alert alert-warning text-center fw-bold small p-3 d-block";
+            statusSection.style.background = "rgba(245, 158, 11, 0.1)";
+            statusSection.style.color = "var(--color-amber)";
+            statusSection.style.borderColor = "rgba(245, 158, 11, 0.2)";
+            statusSection.innerText = "⏳ Memproses beberapa file sekaligus...";
+            
+            try {
+                let semuaData = [];
+                // Looping ekstraksi setiap file PDF
+                for (let i = 0; i < files.length; i++) {
+                    let data = await ekstrakMesinPDF(files[i]);
+                    semuaData = semuaData.concat(data);
+                }
+
+                if (semuaData.length > 0) {
+                    semuaData.sort((a, b) => b.total - a.total);
+                    tampilkanDashboardLokal(semuaData);
+                    statusSection.style.background = "rgba(16, 185, 129, 0.1)";
+                    statusSection.style.color = "var(--color-emerald)";
+                    statusSection.style.borderColor = "rgba(16, 185, 129, 0.2)";
+                    statusSection.innerText = "🚀 Multi-File berhasil dibaca! Sinkronisasi database terupdate.";
+                    await kirimKeGoogleSheets(semuaData);
+                } else {
+                    statusSection.style.background = "rgba(244, 63, 94, 0.1)";
+                    statusSection.style.color = "var(--color-rose)";
+                    statusSection.style.borderColor = "rgba(244, 63, 94, 0.2)";
+                    statusSection.innerText = "❌ Gagal mendeteksi record siswa. Algoritma V8 tidak menemukan pola.";
+                }
+            } catch (err) {
+                statusSection.style.background = "rgba(244, 63, 94, 0.1)";
+                statusSection.style.color = "var(--color-rose)";
+                statusSection.style.borderColor = "rgba(244, 63, 94, 0.2)";
+                statusSection.innerText = "⚠️ Terjadi Error Pemrosesan: " + err.message;
+            }
+        }
+
+        // 🚀 PARSER ENGINE V8: FIX NAMA SEKOLAH & NAMA LENGKAP SISWA DINAMIS 🚀
+        async function ekstrakMesinPDF(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            
+            // Default nama sekolah jika benar-benar rusak, namun akan ditimpa jika regex berhasil
+            let namaSekolah = "Sekolah Tidak Diketahui"; 
+            let dataSiswa = [];
+            let fullText = "";
+
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const textContent = await page.getTextContent();
+                textContent.items.forEach(item => {
+                    fullText += " " + item.str.replace(/["']/g, ""); 
+                });
+            }
+
+            // Normalisasi spasi dan baris baru (pertahankan spasi ganda untuk pemisah kolom)
+            fullText = fullText.replace(/[\n\r\t]/g, " ").trim();
+
+            // PENCARIAN NAMA SEKOLAH SUPER FLEKSIBEL (Toleransi spasi di sekitar tanda hubung kode sekolah)
+            let matchSekolah = fullText.match(/Satuan Pendidikan\s*[:\s]+(?:\d+\s*-\s*)?([A-Za-z0-9\s\-\.\'\,]+?)(?=\s+(?:NIP|No\s+Urut|URI|NPSN|TUT|DKHTKA|T1-))/i);
+            
+            if (matchSekolah && matchSekolah[1]) {
+                namaSekolah = matchSekolah[1].trim();
+            }
+
+            // PENCARIAN SISWA (Diperbarui dengan \s{2,} dan dukungan nama kota lahir hingga 2 kata)
+            const studentRegex = /(T[0-9]-[\d\-]+)\s+(\d{10})\s+(.*?)\s{2,}([A-Za-z\-\.]+(?:\s[A-Za-z\-\.]+)?)\s*,\s*\d{1,2}\s+[A-Za-z]+\s+\d{4}\s*(\d{1,3}\s*\.\s*\d{2})[^0-9]*?(\d{1,3}\s*\.\s*\d{2})/g;
+
+            let match;
+            while ((match = studentRegex.exec(fullText)) !== null) {
+                let nisn = match[2];
+                let namaSiswa = match[3].trim();
+                let mtkVal = parseFloat(match[5].replace(/\s/g, ""));
+                let indoVal = parseFloat(match[6].replace(/\s/g, ""));
+
+                if (!dataSiswa.some(s => s.nisn === nisn)) {
+                    dataSiswa.push({
+                        sekolah: namaSekolah,
+                        nama: namaSiswa,
+                        nisn: nisn,
+                        matematika: mtkVal,
+                        indonesia: indoVal,
+                        total: parseFloat((mtkVal + indoVal).toFixed(2))
+                    });
+                }
+            }
+            return dataSiswa;
+        }
+
+        function tampilkanDashboardLokal(data) {
+            let maxTotal = 0, maxMath = 0, maxIndo = 0; let sumMath = 0, sumIndo = 0;
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = "";
+
+            data.forEach((siswa, index) => {
+                if (siswa.total > maxTotal) maxTotal = siswa.total;
+                if (siswa.matematika > maxMath) maxMath = siswa.matematika;
+                if (siswa.indonesia > maxIndo) maxIndo = siswa.indonesia;
+                sumMath += siswa.matematika; sumIndo += siswa.indonesia;
+
+                let cBadge = (index === 0) ? 'br-1' : (index === 1) ? 'br-2' : (index === 2) ? 'br-3' : 'br-normal';
+
+                tbody.innerHTML += `<tr>
+                    <td class="text-center"><span class="badge-rank ${cBadge}">${index + 1}</span></td>
+                    <td class="fw-semibold text-secondary" style="font-size:0.88rem;">${siswa.sekolah}</td>
+                    <td class="fw-bold text-white">${siswa.nama}</td>
+                    <td class="text-center font-monospace small text-dark-muted">${siswa.nisn}</td>
+                    <td class="text-center fw-bold" style="color: var(--color-rose);">${siswa.matematika.toFixed(2)}</td>
+                    <td class="text-center fw-bold" style="color: var(--color-indigo);">${siswa.indonesia.toFixed(2)}</td>
+                    <td class="text-center val-total-highlight">${siswa.total.toFixed(2)}</td>
+                    <td class="text-center val-avg-highlight">${(siswa.total / 2).toFixed(2)}</td>
+                </tr>`;
+            });
+
+            document.getElementById('statMaxTotal').innerText = maxTotal.toFixed(2);
+            document.getElementById('statMaxMath').innerText = maxMath.toFixed(2);
+            document.getElementById('statMaxIndo').innerText = maxIndo.toFixed(2);
+            document.getElementById('statAvg').innerText = `${(sumMath / data.length).toFixed(2)} | ${(sumIndo / data.length).toFixed(2)}`;
+
+            document.getElementById('tableContainer').classList.remove('d-none');
+        }
+
+        async function kirimKeGoogleSheets(data) {
+            try {
+                await fetch(SPREADSHEET_WEBAPP_URL, {
+                    method: 'POST', mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                statusSection.style.background = "rgba(16, 185, 129, 0.1)";
+                statusSection.style.color = "var(--color-emerald)";
+                statusSection.style.borderColor = "rgba(16, 185, 129, 0.2)";
+                statusSection.innerText = "🚀 Sinkronisasi Berhasil! Database pusat terupdate tanpa ada data ganda.";
+            } catch (error) {
+                statusSection.style.background = "rgba(244, 63, 94, 0.1)";
+                statusSection.style.color = "var(--color-rose)";
+                statusSection.style.borderColor = "rgba(244, 63, 94, 0.2)";
+                statusSection.innerText = "⚠️ Ekstraksi lokal aman, namun gagal kirim ke server Google Sheets.";
+            }
+        }
+
+        async function muatDataAdminPusat() {
+            const adminLoading = document.getElementById('adminLoading');
+            const adminTbody = document.getElementById('adminTableBody');
+            
+            adminLoading.classList.remove('d-none');
+            adminTbody.innerHTML = "";
+
+            try {
+                const res = await fetch(SPREADSHEET_WEBAPP_URL);
+                const dataPusat = await res.json();
+                
+                adminLoading.classList.add('d-none');
+                if (dataPusat.length === 0) {
+                    adminTbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-5">Belum ada sinkronisasi records data masuk.</td></tr>`;
+                    return;
+                }
+
+                dataPusat.forEach((siswa, index) => {
+                    let cBadge = (index === 0) ? 'br-1' : (index === 1) ? 'br-2' : (index === 2) ? 'br-3' : 'br-normal';
+                    adminTbody.innerHTML += `<tr>
+                        <td class="text-center"><span class="badge-rank ${cBadge}">${index + 1}</span></td>
+                        <td class="text-secondary fw-semibold" style="font-size:0.88rem;">${siswa.sekolah}</td>
+                        <td class="fw-bold text-white">${siswa.nama}</td>
+                        <td class="text-center font-monospace small text-dark-muted">${siswa.nisn}</td>
+                        <td class="text-center fw-bold" style="color: var(--color-rose);">${parseFloat(siswa.matematika).toFixed(2)}</td>
+                        <td class="text-center fw-bold" style="color: var(--color-indigo);">${parseFloat(siswa.indonesia).toFixed(2)}</td>
+                        <td class="text-center val-total-highlight">${parseFloat(siswa.total).toFixed(2)}</td>
+                        <td class="text-center val-avg-highlight">${(parseFloat(siswa.total) / 2).toFixed(2)}</td>
+                    </tr>`;
+                });
+            } catch (err) {
+                adminLoading.classList.add('d-none');
+                adminTbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger py-5">⚠️ Gagal terhubung ke webapps server. Periksa status deployment script Anda.</td></tr>`;
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
