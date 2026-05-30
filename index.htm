@@ -229,6 +229,75 @@
         .val-total-highlight { background-color: rgba(16, 185, 129, 0.08) !important; color: var(--color-emerald) !important; font-weight: 800; }
         .val-avg-highlight { color: #818cf8 !important; font-weight: 700; }
 
+        /* 📄 Pagination Bar */
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            padding: 1rem 1.25rem;
+            background: rgba(17, 24, 39, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+        }
+        .pagination-info {
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .pagination-info strong { color: var(--text-primary); }
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+        .pg-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            height: 36px;
+            padding: 0 0.55rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .pg-btn:hover:not(:disabled):not(.pg-active) {
+            background: rgba(255,255,255,0.08);
+            color: var(--text-primary);
+            border-color: rgba(255,255,255,0.18);
+        }
+        .pg-btn.pg-active {
+            background: linear-gradient(135deg, var(--color-indigo), var(--color-violet));
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+        }
+        .pg-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .pg-ellipsis {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 36px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
         @keyframes floatEffect {
             0% { transform: translateY(0px); }
             50% { transform: translateY(-10px); }
@@ -412,10 +481,70 @@
                             <h4 class="fw-bold text-white m-0" style="font-weight: 800; letter-spacing: -0.02em;">🏆 Papan Peringkat Gabungan Terpusat</h4>
                             <p class="text-dark-muted small m-0 mt-1">Konsolidasi rekapitulasi data dari seluruh wilayah pangkalan data Google Sheets terverifikasi.</p>
                         </div>
-                        <button class="btn-refresh-server d-flex align-items-center" onclick="muatDataAdminPusat()">
-                            <span class="me-2">🔄</span> Muat Ulang Database Server
-                        </button>
                     </div>
+
+                    <!-- 🔍 SERVER-SIDE SEARCH & LIMIT CONTROL PANEL 🔍 -->
+                    <div class="row g-3 mb-4 align-items-end" style="border-bottom: 1px solid var(--border-color); padding-bottom: 1.75rem;">
+                        <div class="col-md-3 col-sm-6 col-12">
+                            <label class="lbl-metric mb-2" style="display:block;">Urutkan Peringkat</label>
+                            <select id="adminSortSelect" class="form-select text-white" onchange="resetDanMuat()" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 0.65rem 1.15rem; cursor: pointer;">
+                                <option value="total" selected style="background-color: var(--bg-primary);">Total Akhir Tertinggi</option>
+                                <option value="matematika" style="background-color: var(--bg-primary);">Matematika Tertinggi</option>
+                                <option value="indonesia" style="background-color: var(--bg-primary);">B. Indonesia Tertinggi</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 col-sm-6 col-12">
+                            <label class="lbl-metric mb-2" style="display:block;">Filter Sekolah</label>
+                            <select id="adminSchoolFilter" class="form-select text-white" onchange="resetDanMuat()" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 0.65rem 1.15rem; cursor: pointer;">
+                                <option value="SEMUA" selected style="background-color: var(--bg-primary);">Semua Sekolah</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 col-12">
+                            <label class="lbl-metric mb-2" style="display:block;">Pencarian (Nama/NISN/Sekolah)</label>
+                            <div class="input-group">
+                                <input type="text" id="adminSearchInput" class="form-control text-white" placeholder="Ketik kata kunci pencarian..." style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px 0 0 14px; padding: 0.65rem 1.15rem;" onkeyup="if(event.key === 'Enter') resetDanMuat()">
+                                <button class="btn" type="button" onclick="resetDanMuat()" style="border-radius: 0 14px 14px 0; background: linear-gradient(135deg, var(--color-indigo) 0%, var(--color-violet) 100%); border:none; padding: 0 1.5rem; color: #ffffff; font-weight:700;">Cari</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-4 align-items-center">
+                        <div class="col-md-3 col-6">
+                            <select id="adminLimitSelect" class="form-select text-white" onchange="gantiLimitHalaman()" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 0.45rem 1rem; cursor: pointer; font-size: 0.85rem;">
+                                <option value="50" style="background-color: var(--bg-primary);">50 per halaman</option>
+                                <option value="100" selected style="background-color: var(--bg-primary);">100 per halaman</option>
+                                <option value="200" style="background-color: var(--bg-primary);">200 per halaman</option>
+                            </select>
+                        </div>
+                        <div class="col-md-9 col-6 text-end">
+                            <button class="btn-refresh-server d-inline-flex align-items-center" onclick="refreshAdminData(true)" style="padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 10px;">
+                                <span class="me-2">🔄</span> Segarkan
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 🏫 STATS BANNER SEKOLAH -->
+                    <div id="schoolStatsBanner" class="d-none mb-4 p-3 rounded-4" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%); border: 1px solid rgba(99, 102, 241, 0.2);">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div>
+                                <div class="text-secondary fw-bold" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em;">Analisis Sekolah</div>
+                                <div id="ssbSchoolName" class="text-white fw-bold mt-1" style="font-size: 1.15rem;">-</div>
+                                <div id="ssbStudentCount" class="text-secondary small mt-1">0 peserta ujian</div>
+                            </div>
+                            <div class="d-flex gap-4 text-center">
+                                <div>
+                                    <div class="text-secondary fw-bold" style="font-size: 0.7rem; text-transform: uppercase;">Rata-rata MTK</div>
+                                    <div id="ssbAvgMath" class="fw-bold mt-1" style="font-size: 1.25rem; color: var(--color-rose);">0.00</div>
+                                </div>
+                                <div>
+                                    <div class="text-secondary fw-bold" style="font-size: 0.7rem; text-transform: uppercase;">Rata-rata INDO</div>
+                                    <div id="ssbAvgIndo" class="fw-bold mt-1" style="font-size: 1.25rem; color: var(--color-indigo);">0.00</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="adminInfoBadge" class="d-none my-3 px-1" style="font-size:0.85rem; color: rgba(255,255,255,0.5); letter-spacing:0.02em;"></div>
 
                     <div id="adminLoading" class="text-center my-5 d-none">
                         <div class="spinner-border text-light" role="status" style="width: 2.5rem; height: 2.5rem;"></div>
@@ -443,6 +572,13 @@
                             </table>
                         </div>
                     </div>
+
+                    <!-- 📄 PAGINATION BAR -->
+                    <div id="adminPaginationBar" class="pagination-bar d-none">
+                        <div class="pagination-info" id="adminPaginationInfo">Memuat...</div>
+                        <div class="pagination-controls" id="adminPaginationControls"></div>
+                    </div>
+
                 </div>
             </div>
         </div>
@@ -616,27 +752,127 @@
             }
         }
 
+        // ── State Pagination ──────────────────────────────────────────────
+        let _pgCurrent = 1;   // halaman aktif saat ini
+        let _pgTotal   = 1;   // total halaman
+        let _pgLimit   = 100; // baris per halaman
+
+        // Dipanggil saat user ganti dropdown "Baris per Halaman"
+        function gantiLimitHalaman() {
+            _pgCurrent = 1; // reset ke halaman 1
+            muatDataAdminPusat();
+        }
+
+        // Dipanggil tombol pagination atau button Cari / Segarkan
+        function pindahHalaman(page) {
+            if (page < 1 || page > _pgTotal) return;
+            _pgCurrent = page;
+            muatDataAdminPusat();
+            // Scroll tabel ke atas agar pengalaman navigasi nyaman
+            document.getElementById('adminTableBody')?.closest('.table-wrapper')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Dipanggil saat user filter/search
+        function resetDanMuat() {
+            _pgCurrent = 1;
+            muatDataAdminPusat();
+        }
+
+        // Initialize / Refresh with School List update
+        async function refreshAdminData(force = false) {
+            _pgCurrent = 1;
+            // Fetch school list on first load or manual refresh
+            if (force || document.getElementById('adminSchoolFilter').options.length <= 1) {
+                try {
+                    const res = await fetch(`${SPREADSHEET_WEBAPP_URL}?action=getSchools`);
+                    const data = await res.json();
+                    if (data.schools) {
+                        const sel = document.getElementById('adminSchoolFilter');
+                        const currentVal = sel.value;
+                        sel.innerHTML = '<option value="SEMUA" style="background-color: var(--bg-primary);">Semua Sekolah</option>';
+                        data.schools.forEach(s => {
+                            sel.innerHTML += `<option value="${s}" style="background-color: var(--bg-primary);">${s}</option>`;
+                        });
+                        sel.value = currentVal || 'SEMUA';
+                    }
+                } catch(e) {} // ignore on fail
+            }
+            muatDataAdminPusat();
+        }
+        
+        // Listen to tab changes to auto-load admin data once
+        document.querySelector('button[data-bs-target="#admin-content"]').addEventListener('shown.bs.tab', function () {
+            if (document.getElementById('adminTableBody').innerHTML.includes('Belum ada')) {
+                refreshAdminData();
+            }
+        });
+
         async function muatDataAdminPusat() {
-            const adminLoading = document.getElementById('adminLoading');
-            const adminTbody = document.getElementById('adminTableBody');
-            
+            const adminLoading  = document.getElementById('adminLoading');
+            const adminTbody    = document.getElementById('adminTableBody');
+            const paginationBar = document.getElementById('adminPaginationBar');
+            const searchVal     = (document.getElementById('adminSearchInput')?.value || '').trim();
+            const sortVal       = document.getElementById('adminSortSelect')?.value || 'total';
+            const filterSekolah = document.getElementById('adminSchoolFilter')?.value || 'SEMUA';
+            const statsBanner   = document.getElementById('schoolStatsBanner');
+            _pgLimit            = parseInt(document.getElementById('adminLimitSelect')?.value || '100');
+
             adminLoading.classList.remove('d-none');
-            adminTbody.innerHTML = "";
+            adminTbody.innerHTML = '';
+            paginationBar.classList.add('d-none');
+            statsBanner.classList.add('d-none');
 
             try {
-                const res = await fetch(SPREADSHEET_WEBAPP_URL);
-                const dataPusat = await res.json();
-                
+                // Kirim page, limit, search, sort, sekolah
+                let url = `${SPREADSHEET_WEBAPP_URL}?action=getData&page=${_pgCurrent}&limit=${_pgLimit}&sort=${encodeURIComponent(sortVal)}&sekolah=${encodeURIComponent(filterSekolah)}`;
+                if (searchVal.length > 0) url += '&search=' + encodeURIComponent(searchVal);
+
+                const res     = await fetch(url);
+                const payload = await res.json();
                 adminLoading.classList.add('d-none');
+
+                // Backward compat: server bisa kirim array atau { total, totalFiltered, data }
+                const dataPusat      = Array.isArray(payload) ? payload : (payload.data || []);
+                const totalAll       = Array.isArray(payload) ? payload.length : (payload.total || dataPusat.length);
+                const totalFiltered  = Array.isArray(payload) ? payload.length : (payload.filtered || totalAll);
+
+                // Hitung total halaman
+                _pgTotal = Math.max(1, Math.ceil(totalFiltered / _pgLimit));
+                if (_pgCurrent > _pgTotal) { _pgCurrent = _pgTotal; }
+
+                // Tampilkan Info Banner jika ada stat sekolah
+                if (payload.stats) {
+                    document.getElementById('ssbSchoolName').innerText = payload.stats.nama;
+                    document.getElementById('ssbStudentCount').innerText = `${payload.stats.jumlah} peserta ujian`;
+                    document.getElementById('ssbAvgMath').innerText = payload.stats.avgMath;
+                    document.getElementById('ssbAvgIndo').innerText = payload.stats.avgIndo;
+                    statsBanner.classList.remove('d-none');
+                }
+
                 if (dataPusat.length === 0) {
-                    adminTbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-5">Belum ada sinkronisasi records data masuk.</td></tr>`;
+                    adminTbody.innerHTML = `<tr><td colspan="8" class="text-center text-muted py-5">🔍 Tidak ada data ditemukan.</td></tr>`;
                     return;
                 }
 
-                dataPusat.forEach((siswa, index) => {
-                    let cBadge = (index === 0) ? 'br-1' : (index === 1) ? 'br-2' : (index === 2) ? 'br-3' : 'br-normal';
-                    adminTbody.innerHTML += `<tr>
-                        <td class="text-center"><span class="badge-rank ${cBadge}">${index + 1}</span></td>
+                // Info badge
+                const infoBadge = document.getElementById('adminInfoBadge');
+                if (infoBadge) {
+                    const rankStart = (_pgCurrent - 1) * _pgLimit + 1;
+                    const rankEnd   = rankStart + dataPusat.length - 1;
+                    infoBadge.innerHTML = searchVal || filterSekolah !== 'SEMUA'
+                        ? `🔍 Memuat <strong>${totalFiltered}</strong> data sesuai filter dari <strong>${totalAll}</strong> total database`
+                        : `Menampilkan peringkat <strong>#${rankStart}</strong> – <strong>#${rankEnd}</strong> dari <strong>${totalAll}</strong> peserta`;
+                    infoBadge.classList.remove('d-none');
+                }
+
+                // Render tabel dengan DocumentFragment (batch, tanpa reflow berulang)
+                const fragment = document.createDocumentFragment();
+                dataPusat.forEach((siswa) => {
+                    const rank   = siswa.rank || 0;
+                    const cBadge = (rank === 1) ? 'br-1' : (rank === 2) ? 'br-2' : (rank === 3) ? 'br-3' : 'br-normal';
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="text-center"><span class="badge-rank ${cBadge}">${rank}</span></td>
                         <td class="text-secondary fw-semibold" style="font-size:0.88rem;">${siswa.sekolah}</td>
                         <td class="fw-bold text-white">${siswa.nama}</td>
                         <td class="text-center font-monospace small text-dark-muted">${siswa.nisn}</td>
@@ -644,12 +880,63 @@
                         <td class="text-center fw-bold" style="color: var(--color-indigo);">${parseFloat(siswa.indonesia).toFixed(2)}</td>
                         <td class="text-center val-total-highlight">${parseFloat(siswa.total).toFixed(2)}</td>
                         <td class="text-center val-avg-highlight">${(parseFloat(siswa.total) / 2).toFixed(2)}</td>
-                    </tr>`;
+                    `;
+                    fragment.appendChild(tr);
                 });
+                adminTbody.appendChild(fragment);
+
+                // ── Render Pagination Bar ──────────────────────────────────
+                renderPaginationBar(totalFiltered);
+
             } catch (err) {
                 adminLoading.classList.add('d-none');
                 adminTbody.innerHTML = `<tr><td colspan="8" class="text-center text-danger py-5">⚠️ Gagal terhubung ke webapps server. Periksa status deployment script Anda.</td></tr>`;
             }
+        }
+
+        function renderPaginationBar(totalFiltered) {
+            const bar      = document.getElementById('adminPaginationBar');
+            const infoEl   = document.getElementById('adminPaginationInfo');
+            const ctrlEl   = document.getElementById('adminPaginationControls');
+
+            if (_pgTotal <= 1 && totalFiltered === 0) { bar.classList.add('d-none'); return; }
+            bar.classList.remove('d-none');
+
+            // Info teks kiri
+            infoEl.innerHTML = `Halaman <strong>${_pgCurrent}</strong> dari <strong>${_pgTotal}</strong>&nbsp;&nbsp;·&nbsp;&nbsp;<span style="color:rgba(255,255,255,0.35)">${totalFiltered} data</span>`;
+
+            // Tombol navigasi kanan — algoritma sliding window
+            const btns = [];
+            const addBtn = (label, page, isActive, isDisabled, isEllipsis) => {
+                if (isEllipsis) {
+                    btns.push(`<span class="pg-ellipsis">…</span>`);
+                } else {
+                    btns.push(`<button class="pg-btn${isActive ? ' pg-active' : ''}" ${isDisabled ? 'disabled' : ''} onclick="pindahHalaman(${page})">${label}</button>`);
+                }
+            };
+
+            // Tombol « Prev
+            addBtn('‹', _pgCurrent - 1, false, _pgCurrent <= 1, false);
+
+            // Window halaman: selalu tampilkan 1, ..., sekitar hlm aktif, ..., terakhir
+            const delta = 2; // berapa halaman di kiri-kanan halaman aktif
+            const pages = new Set();
+            pages.add(1);
+            pages.add(_pgTotal);
+            for (let i = Math.max(2, _pgCurrent - delta); i <= Math.min(_pgTotal - 1, _pgCurrent + delta); i++) pages.add(i);
+            const sorted = [...pages].sort((a, b) => a - b);
+
+            let prev = 0;
+            sorted.forEach(p => {
+                if (p - prev > 1) addBtn('', 0, false, false, true); // ellipsis
+                addBtn(p, p, p === _pgCurrent, false, false);
+                prev = p;
+            });
+
+            // Tombol » Next
+            addBtn('›', _pgCurrent + 1, false, _pgCurrent >= _pgTotal, false);
+
+            ctrlEl.innerHTML = btns.join('');
         }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
